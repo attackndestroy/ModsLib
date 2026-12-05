@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>لوحة الإدارة — نشر مود ماين كرافت</title>
+  <link rel="icon" href="../fav.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: #f2f4f7;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 60px;
+    }
+
+    .container { width: 100%; max-width: 520px; }
+
+    .gate {
+      width: 100%;
+      max-width: 440px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+    }
+
+    .gate-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+      width: 100%;
+      text-align: center;
+    }
+
+    .gate-icon { font-size: 46px; margin-bottom: 10px; }
+    .gate-card h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
+    .gate-card p { margin: 0 0 20px; color: #666; font-size: 14px; }
+
+    .gate-card input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid #d1d5db;
+      font-family: inherit;
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+      direction: ltr;
+      transition: border-color 0.15s ease;
+    }
+
+    .gate-card input:focus { border-color: #4caf50; }
+
+    .gate-card button {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(180deg, #4caf50 0%, #388e3c 100%);
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .gate-card button:active { transform: scale(0.98); }
+    .gate-card button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .error {
+      color: #e53935;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #fee2e2;
+      border-radius: 8px;
+      text-align: right;
+    }
+
+    .gate-hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #888;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .gate-hint code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #4caf50;
+      font-size: 11.5px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .admin { width: 100%; display: flex; justify-content: center; }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 0 4px;
+      gap: 10px;
+    }
+
+    .header h1 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+
+    .user-info {
+      font-size: 12px;
+      color: #16a34a;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .user-info::before { content: '●'; font-size: 10px; }
+
+    .header-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+
+    .icon-btn {
+      background: #fff;
+      border: 1.5px solid #d1d5db;
+      color: #666;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:active { background: #f3f4f6; }
+
+    .stats { display: flex; gap: 10px; margin-bottom: 16px; }
+
+    .stat {
+      flex: 1;
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+
+    .stat-label { font-size: 11.5px; color: #666; font-weight: 600; margin-bottom: 4px; }
+    .stat-value { font-size: 20px; font-weight: 800; color: #4caf50; }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 6px 22px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+
+    .card h2 { margin: 0 0 16px; font-size: 17px; font-weight: 800; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 { margin: 0; }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #d1d5db;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+      background: #fff;
+    }
+
+    .form-group input:focus { border-color: #4caf50; }
+
+    .form-group input[readonly] {
+      background: #f9fafb;
+      color: #4caf50;
+      font-weight: 800;
+      text-align: center;
+      cursor: default;
+      direction: ltr;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(180deg, #4caf50 0%, #388e3c 100%);
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      box-shadow: 0 6px 16px rgba(76,175,80,0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:active { transform: scale(0.985); }
+    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .success-card {
+      border: 2px solid #16a34a;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      text-align: center;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .success-icon { font-size: 48px; margin-bottom: 6px; }
+    .success-card h2 { color: #15803d; margin-bottom: 6px; }
+
+    .published-id {
+      font-size: 15px;
+      color: #444;
+      margin: 0 0 16px;
+    }
+
+    .published-id strong { color: #4caf50; font-size: 18px; }
+
+    .hint {
+      font-size: 12.5px;
+      color: #6b7280;
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+
+    .share-text {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1.5px solid #d1d5db;
+      font-family: 'Cairo', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      resize: vertical;
+      background: #fff;
+      color: #333;
+      margin-bottom: 12px;
+      text-align: right;
+      direction: rtl;
+    }
+
+    .mods-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+
+    .mods-list::-webkit-scrollbar { width: 6px; }
+    .mods-list::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    .mods-list::-webkit-scrollbar-track { background: transparent; }
+
+    .mod-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .mod-item-info { flex: 1; min-width: 0; }
+
+    .mod-item-id {
+      display: inline-block;
+      background: #4caf50;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .mod-item-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #111;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mod-item-link {
+      font-size: 11.5px;
+      color: #6b7280;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .mod-item-del {
+      flex: 0 0 auto;
+      background: #fee2e2;
+      border: none;
+      color: #dc2626;
+      font-size: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mod-item-del:active { background: #fecaca; }
+
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 13px;
+      padding: 12px 0;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translate(-50%, 18px);
+      background: #1f2937;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 420px) {
+      .stat-value { font-size: 18px; }
+      .card { padding: 18px 14px; }
+      .gate-card { padding: 26px 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <div class="gate-icon">🔑</div>
+      <h1>لوحة إدارة ماين كرافت</h1>
+      <p>أدخل GitHub Personal Access Token للدخول</p>
+      <input type="password" id="tokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false" autofocus>
+      <button id="loginBtn" type="button">تحقق ودخول</button>
+      <div id="loginError" class="error" style="display:none"></div>
+      <div class="gate-hint">
+        التوكن يحتاج صلاحية <code>repo</code> أو <code>public_repo</code><br>
+        يُحفظ محلياً في المتصفح ولن يُطلب مرة أخرى
+      </div>
+    </div>
+  </div>
+
+  <div id="admin" class="admin" style="display:none">
+    <div class="container">
+
+      <div class="header">
+        <div>
+          <h1>لوحة إدارة ماين كرافت</h1>
+          <div class="user-info" id="userInfo">—</div>
+        </div>
+        <div class="header-actions">
+          <button id="changeTokenBtn" class="icon-btn" title="تغيير التوكن" type="button">🔑</button>
+          <button id="logoutBtn" class="icon-btn" title="خروج" type="button">🚪</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">آخر ID</div>
+          <div class="stat-value" id="lastId">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">القادم</div>
+          <div class="stat-value" id="nextIdDisplay">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">الإجمالي</div>
+          <div class="stat-value" id="totalMods">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>➕ نشر مود جديد</h2>
+
+        <div class="form-group">
+          <label>المعرّف (تلقائي)</label>
+          <input type="text" id="newId" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>اسم المود</label>
+          <input type="text" id="newName" placeholder="مثال: مود الوضع المظلم لماين كرافت">
+        </div>
+
+        <div class="form-group">
+          <label>رابط التحميل</label>
+          <input type="url" id="newLink" placeholder="https://cut2.cash/xxxxx">
+        </div>
+
+        <button id="publishBtn" class="primary-btn" type="button">
+          <span id="publishText">🚀 نشر إلى GitHub</span>
+          <span id="publishSpinner" style="display:none">⏳ جارٍ النشر...</span>
+        </button>
+      </div>
+
+      <div id="successCard" class="card success-card" style="display:none">
+        <div class="success-icon">✅</div>
+        <h2>تم النشر بنجاح</h2>
+        <p class="published-id">رقم المود: <strong id="publishedId">—</strong></p>
+        <p class="hint">انسخ النص التالي لمشاركته:</p>
+        <textarea id="shareText" class="share-text" readonly rows="12"></textarea>
+        <button id="copyShareBtn" class="primary-btn" type="button">📋 نسخ النص</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📦 المودات في المستودع</h2>
+          <button id="refreshBtn" class="icon-btn" title="تحديث من GitHub" type="button">🔄</button>
+        </div>
+        <div id="modsList" class="mods-list">
+          <p class="empty">جارٍ التحميل...</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var CONFIG = {
+      TOKEN_KEY: 'mc_github_token',
+      USER_KEY:  'mc_github_user',
+      USER:      'attackndestroy',
+      REPO:      'modslib',
+      PATH:      'mod/mods.json',
+      BASE_URL:  'https://modslib.attdes.online'
+    };
+
+    var state = {
+      token: null,
+      username: null,
+      branch: 'main',
+      sha: null,
+      mods: []
+    };
+
+    var gate           = document.getElementById('gate');
+    var admin          = document.getElementById('admin');
+    var tokenInput     = document.getElementById('tokenInput');
+    var loginBtn       = document.getElementById('loginBtn');
+    var loginError     = document.getElementById('loginError');
+    var userInfoEl     = document.getElementById('userInfo');
+    var logoutBtn      = document.getElementById('logoutBtn');
+    var changeTokenBtn = document.getElementById('changeTokenBtn');
+    var lastIdEl       = document.getElementById('lastId');
+    var nextIdEl       = document.getElementById('nextIdDisplay');
+    var totalModsEl    = document.getElementById('totalMods');
+    var newIdInput     = document.getElementById('newId');
+    var newNameInput   = document.getElementById('newName');
+    var newLinkInput   = document.getElementById('newLink');
+    var publishBtn     = document.getElementById('publishBtn');
+    var publishText    = document.getElementById('publishText');
+    var publishSpinner = document.getElementById('publishSpinner');
+    var successCard    = document.getElementById('successCard');
+    var publishedId    = document.getElementById('publishedId');
+    var shareText      = document.getElementById('shareText');
+    var copyShareBtn   = document.getElementById('copyShareBtn');
+    var modsListEl     = document.getElementById('modsList');
+    var refreshBtn     = document.getElementById('refreshBtn');
+    var toastEl        = document.getElementById('toast');
+    var toastTimer     = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove('show');
+      }, 2400);
+    }
+
+    function showLoginError(msg) {
+      loginError.textContent = '❌ ' + msg;
+      loginError.style.display = 'block';
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text)
+          .then(function () { return true; })
+          .catch(function () { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    function legacyCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.left = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    function b64EncodeUnicode(str) {
+      var bytes = new TextEncoder().encode(str);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64DecodeUnicode(str) {
+      var clean = str.replace(/\s/g, '');
+      var bin = atob(clean);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function getStoredToken() {
+      try { return localStorage.getItem(CONFIG.TOKEN_KEY); }
+      catch (e) { return null; }
+    }
+    function getStoredUser() {
+      try { return localStorage.getItem(CONFIG.USER_KEY); }
+      catch (e) { return null; }
+    }
+    function persistAuth(token, username) {
+      try {
+        localStorage.setItem(CONFIG.TOKEN_KEY, token);
+        localStorage.setItem(CONFIG.USER_KEY, username);
+      } catch (e) { console.warn('localStorage غير متاح'); }
+    }
+    function clearAuth() {
+      try {
+        localStorage.removeItem(CONFIG.TOKEN_KEY);
+        localStorage.removeItem(CONFIG.USER_KEY);
+      } catch (e) {}
+    }
+
+    function apiHeaders() {
+      return {
+        'Authorization': 'token ' + state.token,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      };
+    }
+
+    function validateToken(token) {
+      return fetch('https://api.github.com/user', {
+        headers: {
+          'Authorization': 'token ' + token,
+          'Accept': 'application/vnd.github.v3+json'
+        }
+      }).then(function (res) {
+        if (res.status === 401) throw new Error('التوكن غير صالح أو منتهي');
+        if (!res.ok) throw new Error('فشل التحقق (HTTP ' + res.status + ')');
+        return res.json();
+      });
+    }
+
+    function fetchRepoInfo() {
+      var url = 'https://api.github.com/repos/' + CONFIG.USER + '/' + CONFIG.REPO;
+      return fetch(url, { headers: apiHeaders() }).then(function (res) {
+        if (res.status === 404) throw new Error('المستودع غير موجود أو لا تملك صلاحية');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+
+    function fetchModsFile() {
+      var url = 'https://api.github.com/repos/' + CONFIG.USER + '/' + CONFIG.REPO
+              + '/contents/' + CONFIG.PATH + '?ref=' + state.branch;
+      return fetch(url, { headers: apiHeaders() }).then(function (res) {
+        if (res.status === 404) {
+          return { mods: [], sha: null };
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json().then(function (data) {
+          var decoded = b64DecodeUnicode(data.content || '');
+          var parsed;
+          try { parsed = JSON.parse(decoded); }
+          catch (e) { parsed = []; }
+          var mods = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.mods) ? parsed.mods : []);
+          return { mods: mods, sha: data.sha };
+        });
+      });
+    }
+
+    function commitMods(mods, message) {
+      var url = 'https://api.github.com/repos/' + CONFIG.USER + '/' + CONFIG.REPO
+              + '/contents/' + CONFIG.PATH;
+      var body = {
+        message: message,
+        content: b64EncodeUnicode(JSON.stringify(mods, null, 2)),
+        branch: state.branch
+      };
+      if (state.sha) body.sha = state.sha;
+
+      return fetch(url, {
+        method: 'PUT',
+        headers: apiHeaders(),
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        if (!res.ok) {
+          return res.json().then(function (err) {
+            throw new Error(err.message || 'فشل الرفع');
+          }).catch(function (e) {
+            if (e && e.message && e.message !== 'Unexpected end of JSON input') throw e;
+            throw new Error('HTTP ' + res.status);
+          });
+        }
+        return res.json();
+      });
+    }
+
+    function boot() {
+      var savedToken = getStoredToken();
+      var savedUser = getStoredUser();
+
+      if (!savedToken) { showGate(); return; }
+
+      state.token = savedToken;
+      state.username = savedUser || '';
+
+      validateToken(savedToken)
+        .then(function (user) {
+          state.username = user.login;
+          persistAuth(savedToken, user.login);
+          return fetchRepoInfo();
+        })
+        .then(function (info) {
+          state.branch = info.default_branch || 'main';
+          return fetchModsFile();
+        })
+        .then(function (result) {
+          state.mods = result.mods;
+          state.sha = result.sha;
+          showAdmin();
+        })
+        .catch(function (err) {
+          console.warn('فشل الدخول التلقائي:', err);
+          clearAuth();
+          showGate();
+          showLoginError(err.message || 'انتهت صلاحية التوكن، أعد الإدخال');
+        });
+    }
+
+    function showGate() {
+      gate.style.display = 'flex';
+      admin.style.display = 'none';
+      setTimeout(function () { tokenInput.focus(); }, 100);
+    }
+
+    function showAdmin() {
+      gate.style.display = 'none';
+      admin.style.display = 'flex';
+      userInfoEl.textContent = 'متصل كـ ' + (state.username || 'مستخدم') + ' — ' + state.branch;
+      render();
+    }
+
+    function tryLogin() {
+      var token = tokenInput.value.trim();
+      if (!token) { showLoginError('أدخل التوكن أولاً'); return; }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'جارٍ التحقق...';
+      loginError.style.display = 'none';
+
+      validateToken(token)
+        .then(function (user) {
+          state.token = token;
+          state.username = user.login;
+          persistAuth(token, user.login);
+          return fetchRepoInfo();
+        })
+        .then(function (info) {
+          state.branch = info.default_branch || 'main';
+          return fetchModsFile();
+        })
+        .then(function (result) {
+          state.mods = result.mods;
+          state.sha = result.sha;
+          showAdmin();
+          showToast('✅ تم الاتصال بـ GitHub');
+        })
+        .catch(function (err) {
+          showLoginError(err.message || 'فشل التحقق');
+        })
+        .finally(function () {
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'تحقق ودخول';
+        });
+    }
+
+    function render() {
+      var nextId = getNextId();
+      lastIdEl.textContent = nextId > 1 ? (nextId - 1) : '—';
+      nextIdEl.textContent = nextId;
+      totalModsEl.textContent = state.mods.length;
+      newIdInput.value = nextId;
+      renderModsList();
+    }
+
+    function getNextId() {
+      if (state.mods.length === 0) return 1;
+      var max = 0;
+      state.mods.forEach(function (m) {
+        var n = parseInt(m.i, 10);
+        if (!isNaN(n) && n > max) max = n;
+      });
+      return max + 1;
+    }
+
+    function renderModsList() {
+      modsListEl.innerHTML = '';
+      if (state.mods.length === 0) {
+        modsListEl.innerHTML = '<p class="empty">لا توجد مودات في الملف بعد.</p>';
+        return;
+      }
+      var sorted = state.mods.slice().sort(function (a, b) {
+        return (parseInt(a.i, 10) || 0) - (parseInt(b.i, 10) || 0);
+      });
+      sorted.forEach(function (m) {
+        modsListEl.appendChild(buildModItem(m));
+      });
+    }
+
+    function buildModItem(m) {
+      var item = document.createElement('div');
+      item.className = 'mod-item';
+
+      var info = document.createElement('div');
+      info.className = 'mod-item-info';
+
+      var idBadge = document.createElement('span');
+      idBadge.className = 'mod-item-id';
+      idBadge.textContent = 'ID: ' + m.i;
+      info.appendChild(idBadge);
+
+      var nameEl = document.createElement('div');
+      nameEl.className = 'mod-item-name';
+      nameEl.textContent = m.n || '(بدون اسم)';
+      info.appendChild(nameEl);
+
+      var linkEl = document.createElement('div');
+      linkEl.className = 'mod-item-link';
+      linkEl.textContent = m.l || '';
+      info.appendChild(linkEl);
+
+      var del = document.createElement('button');
+      del.className = 'mod-item-del';
+      del.type = 'button';
+      del.textContent = '×';
+      del.title = 'حذف من GitHub';
+      del.addEventListener('click', function () { deleteMod(m.i); });
+
+      item.appendChild(info);
+      item.appendChild(del);
+      return item;
+    }
+
+    function publishMod() {
+      var name = newNameInput.value.trim();
+      var link = newLinkInput.value.trim();
+
+      if (!name) { showToast('⚠️ أدخل اسم المود'); newNameInput.focus(); return; }
+      if (!link) { showToast('⚠️ أدخل رابط التحميل'); newLinkInput.focus(); return; }
+      if (!/^https?:\/\//i.test(link)) { showToast('⚠️ الرابط يجب أن يبدأ بـ http/https'); newLinkInput.focus(); return; }
+
+      var id = String(getNextId());
+      var newMod = { i: id, n: name, l: link };
+
+      var newMods = state.mods.slice();
+      newMods.push(newMod);
+
+      setPublishing(true);
+
+      commitMods(newMods, 'Add mod #' + id + ': ' + name)
+        .then(function (result) {
+          state.mods = newMods;
+          if (result && result.content && result.content.sha) {
+            state.sha = result.content.sha;
+          }
+          newNameInput.value = '';
+          newLinkInput.value = '';
+          render();
+          showSuccess(id);
+          showToast('✅ تم النشر إلى GitHub');
+        })
+        .catch(function (err) {
+          console.error(err);
+          showToast('❌ ' + (err.message || 'فشل النشر'));
+        })
+        .finally(function () {
+          setPublishing(false);
+        });
+    }
+
+    function setPublishing(busy) {
+      publishBtn.disabled = busy;
+      publishText.style.display = busy ? 'none' : 'inline';
+      publishSpinner.style.display = busy ? 'inline' : 'none';
+    }
+
+    function showSuccess(id) {
+      publishedId.textContent = id;
+      shareText.value = buildShareText(id);
+      successCard.style.display = 'block';
+      setTimeout(function () {
+        successCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    function buildShareText(id) {
+      return [
+        'رابط المود🔗',
+        CONFIG.BASE_URL + '/mod/' + id + '.html',
+        '',
+        'اللعبة🎮',
+        CONFIG.BASE_URL + '/mc.html',
+        '',
+        'تطبيق CX File Explorer📁',
+        CONFIG.BASE_URL + '/mi.html'
+      ].join('\n');
+    }
+
+    function deleteMod(id) {
+      if (!confirm('حذف المود #' + id + ' من GitHub نهائياً؟')) return;
+
+      var newMods = state.mods.filter(function (m) {
+        return String(m.i) !== String(id);
+      });
+
+      showToast('⏳ جارٍ الحذف...');
+
+      commitMods(newMods, 'Delete mod #' + id)
+        .then(function (result) {
+          state.mods = newMods;
+          if (result && result.content && result.content.sha) {
+            state.sha = result.content.sha;
+          }
+          render();
+          showToast('🗑️ تم حذف المود');
+        })
+        .catch(function (err) {
+          showToast('❌ ' + (err.message || 'فشل الحذف'));
+        });
+    }
+
+    function refreshMods() {
+      showToast('🔄 جارٍ التحديث...');
+      fetchModsFile()
+        .then(function (result) {
+          state.mods = result.mods;
+          state.sha = result.sha;
+          render();
+          showToast('✅ تم التحديث');
+        })
+        .catch(function (err) {
+          showToast('❌ ' + (err.message || 'فشل التحديث'));
+        });
+    }
+
+    function logout() {
+      if (!confirm('تسجيل الخروج؟ سيُحذف التوكن من المتصفح.')) return;
+      clearAuth();
+      location.reload();
+    }
+
+    function changeToken() {
+      if (!confirm('تغيير التوكن؟ سيُطلب إدخال توكن جديد.')) return;
+      clearAuth();
+      location.reload();
+    }
+
+    loginBtn.addEventListener('click', tryLogin);
+    tokenInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') tryLogin();
+    });
+    logoutBtn.addEventListener('click', logout);
+    changeTokenBtn.addEventListener('click', changeToken);
+    publishBtn.addEventListener('click', publishMod);
+    [newNameInput, newLinkInput].forEach(function (el) {
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') publishMod();
+      });
+    });
+    copyShareBtn.addEventListener('click', function () {
+      copyText(shareText.value).then(function (ok) {
+        showToast(ok ? '✅ تم نسخ النص!' : '❌ تعذّر النسخ');
+      });
+    });
+    refreshBtn.addEventListener('click', refreshMods);
+
+    boot();
+
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.mod{max-width:760px}
+.mod h1{font-size:1.7rem;line-height:1.5;margin:var(--s) 0 8px}
+.mod .desc{white-space:pre-line;max-width:65ch}
+.mod .btn{display:inline-block}
+.mod .download{padding:10px 32px;font-size:1.1rem}

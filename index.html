@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModsLib - الرئيسية</title>
+<script>(function(){var t='light';try{t=localStorage.getItem('modslib-theme')||t}catch(e){}document.documentElement.dataset.theme=t})();</script>
+<link rel="icon" href="/image/fav.ico"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/assets/assets.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--s)}
+.bar form{display:flex;gap:8px;flex:1;min-width:220px}
+.bar input,.bar select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
+.bar input{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px var(--s)}
+.card h2{font-size:1.05rem;margin:8px 0;overflow-wrap:anywhere}
+.card a{display:block}
+.pages{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:24px}
+.pages [aria-current]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+<div class="layout">
+  <aside class="side" id="site-sidebar" aria-label="القائمة الجانبية"></aside>
+  <main>
+    <h1 class="sr">مودات ماينكرافت</h1>
+    <div class="bar">
+      <form id="search" role="search">
+        <input id="q" type="search" aria-label="ابحث عن مود" placeholder="ابحث عن مود">
+        <button class="btn primary">بحث</button>
+      </form>
+      <select id="sort" aria-label="الترتيب"><option value="desc">الأحدث</option><option value="asc">الأقدم</option></select>
+    </div>
+    <p id="status" role="status">جارٍ التحميل…</p>
+    <div class="grid" id="list"></div>
+    <nav class="pages" id="pages" aria-label="الصفحات"></nav>
+  </main>
+</div>
+<div id="site-footer"></div>
+<script src="/assets/assets.js"></script>
+<script>
+(function(){
+  var YEARS=[2027];
+  var $=function(id){return document.getElementById(id)};
+  var p=new URLSearchParams(location.search);
+  var q=(p.get('q')||'').trim(), sort=p.get('sort')==='asc'?'asc':'desc', page=parseInt(p.get('page'),10)||1;
+  $('q').value=q;$('sort').value=sort;
+  function url(o){
+    var u=new URLSearchParams();
+    if(o.q)u.set('q',o.q);
+    u.set('sort',o.sort);u.set('page',o.page);
+    return '/index.html?'+u;
+  }
+  $('search').addEventListener('submit',function(e){e.preventDefault();location.assign(url({q:$('q').value.trim(),sort:'desc',page:1}))});
+  $('sort').addEventListener('change',function(){location.assign(url({q:q,sort:this.value,page:1}))});
+  function el(tag,props){return Object.assign(document.createElement(tag),props)}
+  function card(m){
+    var href='/'+m.year+'/'+m.n+'.html', a=el('article',{className:'card'});
+    var l=el('a',{href:href}), img=el('img',{className:'thumb',alt:m.t,width:533,height:300,loading:'lazy'});
+    img.onerror=function(){img.onerror=null;img.src='/image/0.png'};
+    img.src=m.p||'/image/0.png';l.appendChild(img);
+    var h=el('h2',{});h.appendChild(el('a',{href:href,textContent:m.t}));
+    a.append(l,h);return a;
+  }
+  var years=YEARS.slice().sort(function(a,b){return b-a});
+  Promise.all(years.map(function(y){
+    return fetch('/data/'+y+'.json').then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(a){return a.sort(function(x,z){return z.n-x.n}).map(function(m){return Object.assign({},m,{year:y})})})
+      .catch(function(){return null});
+  })).then(function(groups){
+    if(groups.every(function(g){return !g})){$('status').textContent='تعذّر تحميل المودات. أعد تحميل الصفحة.';return}
+    var all=[].concat.apply([],groups.map(function(g){return g||[]}));
+    var needle=q.toLowerCase();
+    var res=all.filter(function(m){return ((m.t||'')+' '+(m.d||'')).toLowerCase().indexOf(needle)>-1});
+    if(sort==='asc')res.reverse();
+    var total=Math.max(1,Math.ceil(res.length/10));
+    page=Math.min(Math.max(1,page),total);
+    if(p.has('page'))history.replaceState(null,'',url({q:q,sort:sort,page:page}));
+    $('status').textContent=res.length?(q?'عدد النتائج: '+res.length:''):(q?'لا توجد نتائج لبحثك. جرّب كلمة أخرى.':'لا توجد مودات بعد.');
+    res.slice((page-1)*10,page*10).forEach(function(m){$('list').appendChild(card(m))});
+    if(total<2)return;
+    for(var i=1;i<=total;i++){
+      var a=el('a',{className:'btn',href:url({q:q,sort:sort,page:i}),textContent:i});
+      a.setAttribute('aria-label','الصفحة '+i);
+      if(i===page)a.setAttribute('aria-current','page');
+      $('pages').appendChild(a);
+    }
+  });
+})();
+</script>
+</body>
+</html>

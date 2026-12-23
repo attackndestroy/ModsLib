@@ -17,6 +17,12 @@
     img.src=mod.p||'/image/0.png';
     box.replaceChildren(img,el('h1',{textContent:mod.t}));
     if(mod.d)box.appendChild(el('p',{className:'desc',textContent:mod.d}));
-    if(mod.l)box.appendChild(el('a',{className:'btn primary download',href:mod.l,target:'_blank',rel:'noopener noreferrer',textContent:'تحميل المود'}));
+    if(mod.l)box.appendChild(el('a',{
+      className:'btn primary download',
+      href:'/download.html?l='+n+'&y='+year,
+      target:'_blank',
+      rel:'noopener noreferrer',
+      textContent:'تحميل المود'
+    }));
   }).catch(function(){missing('تعذّر تحميل البيانات')});
 })();

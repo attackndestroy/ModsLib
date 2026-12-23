@@ -15,7 +15,7 @@
     var img=el('img',{className:'thumb',alt:mod.t,width:533,height:300});
     img.onerror=function(){img.onerror=null;img.src='/image/0.png'};
     img.src=mod.p||'/image/0.png';
-    box.replaceChildren(img,el('h1',{textContent:mod.t}));
+    box.replaceChildren(img,el('div',{className:'ad-banner320'}),el('h1',{textContent:mod.t}));
     if(mod.d)box.appendChild(el('p',{className:'desc',textContent:mod.d}));
     if(mod.l)box.appendChild(el('a',{
       className:'btn primary download',

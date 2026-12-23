@@ -1,189 +1,75 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تحميل — ModsLib</title>
+<script>(function(){var t='light';try{t=localStorage.getItem('modslib-theme')||t}catch(e){}document.documentElement.dataset.theme=t})();</script>
 <link rel="icon" href="/image/fav.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/assets/assets.css">
 <style>
-:root{
-  --accent:#E31F3F;
-  --accent-dark:#FF6B7E;
-  --bg:#fff;
-  --bg2:#fafafa;
-  --fg:#111;
-  --muted:#666;
-  --line:#e5e5e5;
-  --err-color:#8b0000;
-}
-html[data-theme="dark"]{
-  --accent: var(--accent-dark);
-  --bg:#0a0a0a;
-  --bg2:#141414;
-  --fg:#f5f5f5;
-  --muted:#9a9a9a;
-  --line:#2a2a2a;
-  --err-color:#ff8a8a;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{
-  font-family:'Cairo',system-ui,sans-serif;
-  background:var(--bg); color:var(--fg);
-  min-height:100vh;
-  display:flex; align-items:center; justify-content:center;
-  padding:24px 16px;
-  line-height:1.6;
-}
-.card{
-  max-width:480px; width:100%;
-  background:var(--bg2); border:1px solid var(--line);
-  border-radius:12px; padding:32px 24px;
-  text-align:center;
-  position:relative;
-}
-.theme-btn{
-  position:absolute; top:12px; left:12px;
-  background:transparent; border:1px solid var(--line);
-  color:var(--fg); border-radius:8px;
-  padding:6px 10px; font-family:inherit; font-size:14px;
-  cursor:pointer; line-height:1;
-}
-.logo{font-size:26px; font-weight:700; margin-bottom:24px; letter-spacing:.5px}
-.logo .accent{color:var(--accent)}
-.spinner{
-  width:36px; height:36px; margin:0 auto 20px;
-  border:3px solid var(--line);
-  border-top-color:var(--accent);
-  border-radius:50%;
-  animation:spin .8s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-.msg{font-size:15px; margin-bottom:16px}
-.msg.muted{color:var(--muted)}
-.msg.err{color:var(--err-color)}
-.mod-img{
-  width:100%; aspect-ratio:16/9; object-fit:cover;
-  border-radius:8px; display:block; margin-bottom:16px;
-  background:var(--line);
-}
-.mod-title{font-size:18px; font-weight:700; margin-bottom:8px}
-.mod-desc{font-size:13px; color:var(--muted); margin-bottom:16px; white-space:pre-wrap}
-.btn{
-  display:inline-block; padding:10px 22px;
-  border:0; border-radius:8px;
-  background:var(--accent); color:#fff;
-  font-family:inherit; font-weight:600; font-size:14px;
-  text-decoration:none; cursor:pointer;
-  margin:6px 4px;
-}
-.btn.ghost{
-  background:transparent; color:var(--fg);
-  border:1px solid var(--line);
-}
-.hide{display:none !important}
-.note{font-size:12px; color:var(--muted); margin-top:18px}
+  .dl-card{
+    max-width:520px;margin:0 auto;padding:24px;text-align:center;
+    border:1px solid rgba(128,128,128,.25);border-radius:12px;
+    background:rgba(128,128,128,.06);
+  }
+  .dl-card img{
+    width:100%;aspect-ratio:16/9;object-fit:cover;
+    border-radius:8px;display:block;margin:0 0 16px;
+    background:rgba(128,128,128,.15);
+  }
+  .dl-card h1{font-size:1.4rem;line-height:1.5;margin:0 0 8px}
+  .dl-card p{white-space:pre-line;margin:0 0 16px;opacity:.75}
+  .dl-card .btn{display:inline-block}
+  .dl-card .download{padding:10px 32px;font-size:1.1rem}
+  .dl-card .back{margin-top:14px;display:inline-block}
 </style>
 </head>
 <body>
-<div class="card">
-  <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع">🌙</button>
-  <div class="logo">Mods<span class="accent">Lib</span></div>
-
-  <div id="loading">
-    <div class="spinner"></div>
-    <div class="msg">جاري تجهيز رابط التحميل...</div>
-  </div>
-
-  <div id="ready" class="hide">
-    <img class="mod-img" id="modImg" src="" alt="" style="display:none">
-    <div class="mod-title" id="modTitle">—</div>
-    <div class="mod-desc" id="modDesc"></div>
-    <a class="btn" id="downloadBtn" rel="noopener noreferrer">ابدأ التحميل</a>
-  </div>
-
-  <div id="error" class="hide">
-    <div class="msg err" id="errMsg">—</div>
-    <a class="btn ghost" href="/">العودة إلى الموقع</a>
-  </div>
-
-  <div class="note">ModsLib — Minecraft Mods</div>
+<div id="site-header"></div>
+<div class="layout">
+  <aside class="side" id="site-sidebar" aria-label="القائمة الجانبية"></aside>
+  <main class="mod" id="mod" aria-live="polite">
+    <div class="dl-card" id="card"><p>جارٍ التحميل…</p></div>
+  </main>
 </div>
-
+<div id="site-footer"></div>
+<script src="/assets/assets.js"></script>
 <script>
 (function(){
-  var $ = function(id){ return document.getElementById(id); };
-  var params = new URLSearchParams(location.search);
-  var nRaw = params.get('l');
-  var yearRaw = params.get('y');
-
-  function applyTheme(t){
-    document.documentElement.setAttribute('data-theme', t);
-    $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  var card=document.getElementById('card');
+  var params=new URLSearchParams(location.search);
+  var l=params.get('l'), y=params.get('y');
+  function el(tag,props){return Object.assign(document.createElement(tag),props)}
+  function missing(msg){
+    card.replaceChildren(
+      el('h1',{textContent:msg}),
+      el('a',{className:'btn primary back',href:'/index.html',textContent:'العودة إلى الرئيسية'})
+    );
+    document.title=msg+' - ModsLib';
   }
-  (function initTheme(){
-    var saved = localStorage.getItem('modslib-theme') || 'light';
-    applyTheme(saved);
-  })();
-  $('themeBtn').addEventListener('click', function(){
-    var cur = document.documentElement.getAttribute('data-theme') || 'light';
-    var next = cur === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('modslib-theme', next);
-    applyTheme(next);
-  });
-
-  function fail(msg){
-    $('loading').classList.add('hide');
-    $('ready').classList.add('hide');
-    $('error').classList.remove('hide');
-    $('errMsg').textContent = msg;
-  }
-
-  if (!nRaw || !/^\d+$/.test(nRaw)) return fail('المود غير موجود');
-  if (!yearRaw || !/^\d{4}$/.test(yearRaw)) return fail('المود غير موجود');
-
-  var nNum = parseInt(nRaw, 10);
-
-  fetch('/data/' + yearRaw + '.json')
-    .then(function(r){
-      if (!r.ok) throw new Error('not found');
-      return r.json();
-    })
-    .then(function(arr){
-      if (!Array.isArray(arr)) throw new Error('bad json');
-      var mod = null;
-      for (var i = 0; i < arr.length; i++){
-        if (arr[i] && parseInt(arr[i].n, 10) === nNum) { mod = arr[i]; break; }
-      }
-      if (!mod) return fail('المود غير موجود');
-      if (!mod.l) return fail('لا يوجد رابط تحميل لهذا المود');
-
-      $('modTitle').textContent = mod.t || 'بدون عنوان';
-      if (mod.d) {
-        $('modDesc').textContent = mod.d;
-      } else {
-        $('modDesc').style.display = 'none';
-      }
-      if (mod.p) {
-        var img = $('modImg');
-        img.src = mod.p;
-        img.style.display = 'block';
-        img.onerror = function(){ this.style.display = 'none'; };
-      }
-
-      $('downloadBtn').href = mod.l;
-      if (mod.t) document.title = mod.t + ' — تحميل — ModsLib';
-
-      $('loading').classList.add('hide');
-      $('ready').classList.remove('hide');
-    })
-    .catch(function(){
-      fail('المود غير موجود');
-    });
+  if(!l||!/^\d+$/.test(l)||!y||!/^\d{4}$/.test(y))return missing('المود غير موجود');
+  var n=Number(l);
+  fetch('/data/'+y+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(list){
+    if(!Array.isArray(list))throw 0;
+    var mod=list.find(function(x){return Number(x.n)===n});
+    if(!mod)return missing('المود غير موجود');
+    if(!mod.l)return missing('لا يوجد رابط تحميل لهذا المود');
+    document.title=mod.t+' — تحميل — ModsLib';
+    var img=el('img',{alt:mod.t||'',width:533,height:300});
+    img.onerror=function(){img.onerror=null;img.src='/image/0.png'};
+    img.src=mod.p||'/image/0.png';
+    var nodes=[img,el('h1',{textContent:mod.t||'بدون عنوان'})];
+    if(mod.d)nodes.push(el('p',{textContent:mod.d}));
+    nodes.push(el('a',{
+      className:'btn primary download',
+      href:mod.l,
+      target:'_blank',
+      rel:'noopener noreferrer',
+      textContent:'ابدأ التحميل'
+    }));
+    card.replaceChildren.apply(card,nodes);
+  }).catch(function(){missing('تعذّر تحميل البيانات')});
 })();
 </script>
 </body>

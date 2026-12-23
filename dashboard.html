@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ModsLib — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#E31F3F; --bg:#fff; --bg2:#fafafa; --fg:#111;
+  --muted:#666; --line:#e5e5e5;
+  --ok:#0d5c21; --ok-bg:#e6f7ea;
+  --err:#8b0000; --err-bg:#ffe6e6;
+  --info:#0a3d8f; --info-bg:#e6f0ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;padding:24px 16px}
+.container{max-width:1000px;margin:0 auto}
+h1{margin:0 0 4px;font-size:24px}
+h2{margin:0;font-size:18px;font-weight:700}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:24px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+label{display:block;font-weight:600;margin-bottom:6px;font-size:14px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;background:#fff;color:var(--fg);outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.row > .field{flex:1;min-width:160px}
+.field{margin-bottom:14px}
+.hint{color:var(--muted);font-size:12px;margin-top:4px}
+button{padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-family:inherit;font-weight:600;cursor:pointer;font-size:14px;transition:opacity .15s}
+button:hover:not(:disabled){opacity:.85}
+button:active:not(:disabled){transform:translateY(1px)}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button.ghost:hover:not(:disabled){background:var(--line);opacity:1}
+button.danger{background:#c00}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.small{padding:6px 12px;font-size:12px}
+.file-btn{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:13px;font-weight:600}
+.img-picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.img-picker input[type="text"]{flex:1;min-width:200px;background:#f5f5f5}
+.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;margin-top:8px}
+.image-item{border:2px solid transparent;border-radius:6px;padding:4px;cursor:pointer;background:#f5f5f5;transition:border-color .15s}
+.image-item:hover{border-color:var(--line)}
+.image-item.selected{border-color:var(--accent)}
+.image-item img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block;background:#eee}
+.image-item .name{font-size:11px;margin-top:4px;color:var(--muted);text-align:center;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.image-empty{padding:12px;color:var(--muted);font-size:13px;text-align:center;grid-column:1/-1}
+.mod-list{display:flex;flex-direction:column;gap:8px;max-height:500px;overflow-y:auto}
+.mod-item{display:flex;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;transition:background .15s}
+.mod-item:hover{background:#f5f5f5}
+.mod-item.current{border-color:var(--accent);background:#fff5f6}
+.mod-item .thumb{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#eee;flex-shrink:0}
+.mod-item .info{flex:1;min-width:0}
+.mod-item .title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mod-item .meta{font-size:12px;color:var(--muted)}
+.status{padding:10px 14px;border-radius:8px;margin-top:12px;font-size:14px;display:none}
+.status.show{display:block}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.status.err{background:var(--err-bg);color:var(--err)}
+.status.info{background:var(--info-bg);color:var(--info)}
+.preview{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.preview .pv-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#eee}
+.preview .pv-title{padding:8px 12px;font-weight:600}
+.preview .pv-desc{padding:0 12px 10px;color:var(--muted);font-size:13px;white-space:pre-wrap}
+.badge{background:var(--accent);color:#fff;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:600}
+.tag{font-size:11px;color:var(--muted);background:var(--line);padding:2px 6px;border-radius:4px;direction:ltr;display:inline-block}
+.collapsed{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>ModsLib — لوحة التحكم</h1>
+  <div class="subtitle">رفع الصور + إدارة المودات عبر GitHub API — السنة: <span class="tag" id="yearTag">—</span></div>
+
+  <!-- SETTINGS -->
+  <div class="card">
+    <div class="card-title">
+      <h2>الإعدادات (GitHub)</h2>
+      <button class="ghost small" id="toggleSettings">إخفاء</button>
+    </div>
+    <div id="settingsBody">
+      <div class="row">
+        <div class="field"><label>المستخدم (owner)</label><input id="cfgUser" dir="ltr"></div>
+        <div class="field"><label>المستودع (repo)</label><input id="cfgRepo" dir="ltr"></div>
+        <div class="field"><label>الفرع (branch)</label><input id="cfgBranch" dir="ltr"></div>
+        <div class="field" style="max-width:130px"><label>السنة</label><input id="cfgYear" dir="ltr"></div>
+      </div>
+      <div class="field">
+        <label>GitHub Token (Fine-grained → Contents: Read & Write)</label>
+        <input id="cfgToken" type="password" dir="ltr" placeholder="github_pat_... أو ghp_...">
+        <div class="hint">يُحفظ في متصفحك فقط (localStorage) ولا يُرفع لأي مكان.</div>
+      </div>
+      <div class="row">
+        <button id="saveCfgBtn">حفظ الإعدادات</button>
+        <button class="ghost" id="testCfgBtn">اختبار الاتصال</button>
+      </div>
+      <div class="status" id="cfgStatus"></div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="card">
+    <div class="card-title">
+      <h2 id="formTitle">مود جديد</h2>
+      <span class="badge" id="editBadge" style="display:none"></span>
+    </div>
+
+    <div class="field">
+      <label>العنوان (t) *</label>
+      <input id="fTitle" type="text" placeholder="اسم المود">
+    </div>
+
+    <div class="field">
+      <label>الوصف (d)</label>
+      <textarea id="fDesc" placeholder="وصف المود..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>الصورة (p)</label>
+      <div class="img-picker">
+        <input id="fImagePath" type="text" readonly dir="ltr" placeholder="/image/2027/1.webp">
+        <label class="file-btn">
+          <input id="fImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          اختر صورة للرفع
+        </label>
+        <button class="ghost small" id="clearImageBtn" type="button">مسح</button>
+      </div>
+      <div class="hint" id="fileInfo"></div>
+      <div class="image-grid" id="imageGrid"></div>
+      <div class="hint">ارفع صورة جديدة (تُرفع إلى <span class="tag" id="imgDirTag">/image/2027/</span>) أو اختر صورة موجودة.</div>
+    </div>
+
+    <div class="field">
+      <label>الرابط (l)</label>
+      <input id="fLink" type="text" dir="ltr" placeholder="https://github.com/.../file.mcaddon أو أي رابط">
+      <div class="hint">يُحفظ كما هو في JSON. إذا فارغ، زر التحميل يُخفى في صفحة المود.</div>
+    </div>
+
+    <div class="field">
+      <label>معاينة</label>
+      <div class="preview">
+        <img class="pv-img" id="pvImage" src="" alt="" style="display:none">
+        <div class="pv-title" id="pvTitle">—</div>
+        <div class="pv-desc" id="pvDesc">—</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="saveBtn">حفظ</button>
+      <button class="ghost" id="cancelEditBtn" style="display:none">إلغاء</button>
+      <button class="danger" id="deleteBtn" style="display:none">حذف</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <!-- LIST -->
+  <div class="card">
+    <div class="card-title">
+      <h2>المودات (<span id="modCount">0</span>)</h2>
+      <button class="ghost small" id="reloadBtn">تحديث</button>
+    </div>
+    <div class="mod-list" id="modList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var $ = function(id){ return document.getElementById(id); };
+var CFG_KEY = 'modslib-gh-config';
+
+// ===== CONFIG =====
+function loadCfg(){
+  var def = { user:'attackndestroy', repo:'modslib', branch:'main', year:'2027', token:'' };
+  try{
+    var s = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    return Object.assign(def, s);
+  }catch(e){ return def; }
+}
+function saveCfg(c){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){} }
+var cfg = loadCfg();
+
+// ===== STATE =====
+var mods = [];
+var editingN = null;
+var selectedPath = '';
+var pendingFile = null;
+var pendingPreviewUrl = '';
+var images = [];
+
+// ===== HELPERS =====
+function b64enc(str){
+  var bytes = new TextEncoder().encode(str), bin = '';
+  for (var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64dec(b64){
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function ghContentDecode(content){
+  return b64dec(content.replace(/\s/g,''));
+}
+function encPath(p){
+  return p.split('/').map(encodeURIComponent).join('/');
+}
+function rawUrl(p){
+  return 'https://raw.githubusercontent.com/' + cfg.user + '/' + cfg.repo + '/' + cfg.branch + encPath(p);
+}
+function sanitizeName(name){
+  var n = (name || 'image').trim();
+  try{
+    n = n.replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/^_+|_+$/g,'');
+  }catch(e){
+    n = n.replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g,'');
+  }
+  if (!n) n = 'image';
+  return n;
+}
+function fileToBase64(file){
+  return new Promise(function(resolve, reject){
+    var r = new FileReader();
+    r.onload = function(){ resolve(String(r.result).split(',')[1] || ''); };
+    r.onerror = function(){ reject(new Error('فشل قراءة الملف')); };
+    r.readAsDataURL(file);
+  });
+}
+function setStatus(elId, msg, type, autoHide){
+  var el = $(elId);
+  el.className = 'status show ' + (type || 'info');
+  el.textContent = msg;
+  if (autoHide) setTimeout(function(){ el.className = 'status'; }, 4000);
+}
+function clearStatus(elId){ $(elId).className = 'status'; }
+function escapeHtml(s){
+  return String(s || '').replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function tokenReady(){
+  return !!(cfg.token && cfg.token.trim());
+}
+
+// ===== GITHUB API =====
+async function ghGet(path){
+  var res = await fetch(
+    'https://api.github.com/repos/' + cfg.user + '/' + cfg.repo + '/contents/' + encPath(path) + '?ref=' + encodeURIComponent(cfg.branch),
+    { headers: { 'Authorization': 'token ' + cfg.token.trim(), 'Accept': 'application/vnd.github.v3+json' } }
+  );
+  if (!res.ok){
+    var t = await res.text().catch(function(){ return ''; });
+    throw new Error('GET ' + path + ' → ' + res.status + ' ' + t.slice(0,200));
+  }
+  return res.json();
+}
+async function ghGetRaw(path){
+  var res = await fetch(
+    'https://api.github.com/repos/' + cfg.user + '/' + cfg.repo + '/contents/' + encPath(path) + '?ref=' + encodeURIComponent(cfg.branch),
+    { headers: { 'Authorization': 'token ' + cfg.token.trim(), 'Accept': 'application/vnd.github.v3.raw' } }
+  );
+  if (!res.ok){
+    var t = await res.text().catch(function(){ return ''; });
+    throw new Error('GET ' + path + ' → ' + res.status + ' ' + t.slice(0,200));
+  }
+  return res.text();
+}
+async function ghPut(path, content, sha, message, rawBase64){
+  var body = {
+    message: message,
+    branch: cfg.branch,
+    content: rawBase64 ? content : b64enc(content)
+  };
+  if (sha) body.sha = sha;
+  var res = await fetch(
+    'https://api.github.com/repos/' + cfg.user + '/' + cfg.repo + '/contents/' + encPath(path),
+    {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'token ' + cfg.token.trim(),
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    }
+  );
+  if (!res.ok){
+    var t = await res.text().catch(function(){ return ''; });
+    throw new Error('PUT ' + path + ' → ' + res.status + ' ' + t.slice(0,200));
+  }
+  return res.json();
+}
+
+// ===== SETTINGS UI =====
+function fillCfgInputs(){
+  $('cfgUser').value = cfg.user || '';
+  $('cfgRepo').value = cfg.repo || '';
+  $('cfgBranch').value = cfg.branch || '';
+  $('cfgYear').value = cfg.year || '';
+  $('cfgToken').value = cfg.token || '';
+  updateTags();
+}
+function updateTags(){
+  $('yearTag').textContent = cfg.year || '—';
+  $('imgDirTag').textContent = '/image/' + cfg.year + '/';
+}
+function readCfgInputs(){
+  var y = ($('cfgYear').value || '').trim();
+  cfg = {
+    user: ($('cfgUser').value || '').trim(),
+    repo: ($('cfgRepo').value || '').trim(),
+    branch: ($('cfgBranch').value || '').trim() || 'main',
+    year: y || '2027',
+    token: ($('cfgToken').value || '').trim()
+  };
+  saveCfg(cfg);
+  updateTags();
+}
+$('saveCfgBtn').addEventListener('click', function(){
+  readCfgInputs();
+  cancelEdit();
+  setStatus('cfgStatus', 'تم حفظ الإعدادات ✓', 'ok', true);
+  loadYear();
+});
+$('testCfgBtn').addEventListener('click', async function(){
+  readCfgInputs();
+  if (!tokenReady()) return setStatus('cfgStatus', 'أدخل التوكن أولًا', 'err');
+  setStatus('cfgStatus', 'جاري الاختبار...', 'info');
+  try{
+    var res = await fetch('https://api.github.com/repos/' + cfg.user + '/' + cfg.repo, {
+      headers: { 'Authorization': 'token ' + cfg.token.trim(), 'Accept': 'application/vnd.github.v3+json' }
+    });
+    if (!res.ok){
+      var t = await res.text().catch(function(){ return ''; });
+      throw new Error(res.status + ' ' + t.slice(0,200));
+    }
+    var j = await res.json();
+    setStatus('cfgStatus', 'الاتصال ناجح ✓ — ' + j.full_name + ' (صلاحية: ' + (j.permissions && j.permissions.push ? 'كتابة' : 'قراءة') + ')', 'ok');
+  }catch(e){
+    setStatus('cfgStatus', 'فشل الاتصال: ' + e.message, 'err');
+  }
+});
+$('toggleSettings').addEventListener('click', function(){
+  var body = $('settingsBody');
+  var hidden = body.classList.toggle('collapsed');
+  $('toggleSettings').textContent = hidden ? 'إظهار' : 'إخفاء';
+});
+
+// ===== IMAGES =====
+async function loadImages(){
+  var dir = 'image/' + cfg.year;
+  try{
+    var items = await ghGet(dir);
+    images = items
+      .filter(function(it){ return it.type === 'file' && /\.(png|jpe?g|webp|gif)$/i.test(it.name); })
+      .map(function(it){ return { name: it.name, path: '/' + dir + '/' + it.name, url: rawUrl('/' + dir + '/' + it.name) }; })
+      .sort(function(a,b){ return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+  }catch(e){
+    images = [];
+  }
+  renderImages();
+}
+function renderImages(){
+  var grid = $('imageGrid');
+  grid.innerHTML = '';
+  if (!images.length){
+    grid.innerHTML = '<div class="image-empty">لا توجد صور في /image/' + cfg.year + '/</div>';
+    return;
+  }
+  images.forEach(function(img){
+    var el = document.createElement('div');
+    el.className = 'image-item' + (selectedPath === img.path ? ' selected' : '');
+    el.innerHTML = '<img src="' + img.url + '" alt="" loading="lazy"><div class="name">' + escapeHtml(img.name) + '</div>';
+    el.addEventListener('click', function(){
+      pendingFile = null;
+      if (pendingPreviewUrl){ URL.revokeObjectURL(pendingPreviewUrl); pendingPreviewUrl = ''; }
+      $('fImageFile').value = '';
+      $('fileInfo').textContent = '';
+      selectedPath = img.path;
+      $('fImagePath').value = selectedPath;
+      renderImages();
+      updatePreview();
+    });
+    grid.appendChild(el);
+  });
+}
+
+// ===== IMAGE UPLOAD =====
+async function uploadImage(file){
+  var name = sanitizeName(file.name);
+  var dir = 'image/' + cfg.year;
+  var path = dir + '/' + name;
+  var b64 = await fileToBase64(file);
+  var sha = null;
+  try{
+    var ex = await ghGet(path);
+    sha = ex.sha;
+  }catch(e){
+    if (!/404/.test(e.message)) throw e;
+  }
+  await ghPut(path, b64, sha, 'upload image ' + name + ' (' + cfg.year + ')', true);
+  return '/' + path;
+}
+$('fImageFile').addEventListener('change', function(){
+  var f = this.files && this.files[0];
+  if (!f){ return; }
+  if (f.size > 900 * 1024){
+    setStatus('status', 'تنبيه: حجم الصورة ' + Math.round(f.size/1024) + 'KB — قد يفشل الرفع (الحد ~1MB). اضغط الصورة أولًا.', 'info');
+  }
+  if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+  pendingFile = f;
+  pendingPreviewUrl = URL.createObjectURL(f);
+  selectedPath = '';
+  $('fImagePath').value = '';
+  $('fileInfo').textContent = 'سيتم رفع: ' + f.name + ' (' + Math.round(f.size/1024) + ' KB) → /image/' + cfg.year + '/' + sanitizeName(f.name);
+  renderImages();
+  updatePreview();
+});
+$('clearImageBtn').addEventListener('click', function(){
+  pendingFile = null;
+  if (pendingPreviewUrl){ URL.revokeObjectURL(pendingPreviewUrl); pendingPreviewUrl = ''; }
+  $('fImageFile').value = '';
+  $('fileInfo').textContent = '';
+  selectedPath = '';
+  $('fImagePath').value = '';
+  renderImages();
+  updatePreview();
+});
+
+// ===== PREVIEW =====
+function updatePreview(){
+  $('pvTitle').textContent = $('fTitle').value || '—';
+  $('pvDesc').textContent = $('fDesc').value || '—';
+  var pv = $('pvImage');
+  if (pendingFile && pendingPreviewUrl){
+    pv.src = pendingPreviewUrl;
+    pv.style.display = 'block';
+    return;
+  }
+  if (selectedPath){
+    pv.src = rawUrl(selectedPath);
+    pv.style.display = 'block';
+    pv.onerror = function(){ pv.onerror = null; pv.src = rawUrl('/image/0.png'); };
+    return;
+  }
+  pv.style.display = 'none';
+}
+
+// ===== MOD LIST =====
+function renderModList(){
+  $('modCount').textContent = mods.length;
+  var list = $('modList');
+  list.innerHTML = '';
+  if (!mods.length){
+    list.innerHTML = '<div class="image-empty">لا توجد مودات — أضف أول مود</div>';
+    return;
+  }
+  mods.slice().sort(function(a,b){ return (b.n||0) - (a.n||0); }).forEach(function(m){
+    var el = document.createElement('div');
+    el.className = 'mod-item' + (m.n === editingN ? ' current' : '');
+    var imgUrl = rawUrl(m.p || '/image/0.png');
+    el.innerHTML =
+      '<img class="thumb" src="' + imgUrl + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + rawUrl('/image/0.png') + '\'">' +
+      '<div class="info">' +
+        '<div class="title">' + escapeHtml(m.t || '(بدون عنوان)') + '</div>' +
+        '<div class="meta">n=' + m.n + ' · ' + (m.d ? 'وصف ✓' : 'بدون وصف') + ' · ' + (m.l ? 'رابط ✓' : 'بدون رابط') + '</div>' +
+      '</div>';
+    el.addEventListener('click', function(){ editMod(m); });
+    list.appendChild(el);
+  });
+}
+
+// ===== EDIT =====
+function editMod(m){
+  editingN = m.n;
+  pendingFile = null;
+  if (pendingPreviewUrl){ URL.revokeObjectURL(pendingPreviewUrl); pendingPreviewUrl = ''; }
+  $('fImageFile').value = '';
+  $('fileInfo').textContent = '';
+  selectedPath = m.p || '';
+  $('fImagePath').value = selectedPath;
+  $('fTitle').value = m.t || '';
+  $('fDesc').value = m.d || '';
+  $('fLink').value = m.l || '';
+  $('formTitle').textContent = 'تعديل مود n=' + m.n;
+  $('editBadge').textContent = 'n=' + m.n;
+  $('editBadge').style.display = 'inline-block';
+  $('cancelEditBtn').style.display = 'inline-block';
+  $('deleteBtn').style.display = 'inline-block';
+  renderImages();
+  renderModList();
+  updatePreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function cancelEdit(){
+  editingN = null;
+  pendingFile = null;
+  if (pendingPreviewUrl){ URL.revokeObjectURL(pendingPreviewUrl); pendingPreviewUrl = ''; }
+  $('fImageFile').value = '';
+  $('fileInfo').textContent = '';
+  selectedPath = '';
+  $('fImagePath').value = '';
+  $('fTitle').value = '';
+  $('fDesc').value = '';
+  $('fLink').value = '';
+  $('formTitle').textContent = 'مود جديد';
+  $('editBadge').style.display = 'none';
+  $('cancelEditBtn').style.display = 'none';
+  $('deleteBtn').style.display = 'none';
+  renderImages();
+  renderModList();
+  updatePreview();
+  clearStatus('status');
+}
+
+// ===== LOAD =====
+async function loadYear(){
+  clearStatus('status');
+  updateTags();
+  if (!tokenReady()){
+    setStatus('status', 'أدخل GitHub Token في الإعدادات', 'err');
+    return;
+  }
+  try{
+    await loadImages();
+    var path = 'data/' + cfg.year + '.json';
+    try{
+      var file = await ghGet(path);
+      var data = JSON.parse(ghContentDecode(file.content));
+      mods = Array.isArray(data) ? data : [];
+    }catch(e){
+      if (/404/.test(e.message)) mods = [];
+      else throw e;
+    }
+    renderModList();
+  }catch(e){
+    setStatus('status', 'خطأ في التحميل: ' + e.message, 'err');
+  }
+}
+
+// ===== SAVE =====
+async function saveMod(){
+  clearStatus('status');
+  if (!tokenReady()) return setStatus('status', 'أدخل GitHub Token في الإعدادات', 'err');
+  var t = $('fTitle').value.trim();
+  if (!t) return setStatus('status', 'العنوان مطلوب', 'err');
+  var d = $('fDesc').value.trim();
+  var l = $('fLink').value.trim();
+
+  $('saveBtn').disabled = true;
+  try{
+    var p = selectedPath;
+    if (pendingFile){
+      setStatus('status', 'جاري رفع الصورة...', 'info');
+      p = await uploadImage(pendingFile);
+      selectedPath = p;
+      pendingFile = null;
+      if (pendingPreviewUrl){ URL.revokeObjectURL(pendingPreviewUrl); pendingPreviewUrl = ''; }
+      $('fImageFile').value = '';
+      $('fileInfo').textContent = '';
+      $('fImagePath').value = p;
+    }
+
+    setStatus('status', 'جاري جلب البيانات...', 'info');
+    var jsonPath = 'data/' + cfg.year + '.json';
+    var file = null;
+    try{ file = await ghGet(jsonPath); }
+    catch(e){ if (!/404/.test(e.message)) throw e; }
+
+    var arr = file ? JSON.parse(ghContentDecode(file.content)) : [];
+    if (!Array.isArray(arr)) throw new Error('الملف ليس مصفوفة');
+
+    var newArr, message, newN = null;
+    if (editingN != null){
+      var idx = -1;
+      for (var i=0;i<arr.length;i++){ if (Number(arr[i].n) === Number(editingN)){ idx = i; break; } }
+      if (idx === -1) throw new Error('لم يُعثر على n=' + editingN);
+      arr[idx] = Object.assign({}, arr[idx], { t:t, d:d, l:l, p:p });
+      newArr = arr;
+      message = 'update mod n=' + editingN + ' (' + cfg.year + ')';
+    }else{
+      var maxN = arr.reduce(function(m, x){ return Math.max(m, Number(x.n) || 0); }, 0);
+      newN = maxN + 1;
+      arr.push({ t:t, d:d, l:l, p:p, n:newN });
+      newArr = arr;
+      message = 'add mod n=' + newN + ' (' + cfg.year + ')';
+    }
+
+    setStatus('status', 'جاري حفظ JSON...', 'info');
+    await ghPut(jsonPath, JSON.stringify(newArr, null, 2) + '\n', file ? file.sha : null, message);
+
+    if (newN != null){
+      var shellPath = cfg.year + '/' + newN + '.html';
+      var exists = true;
+      try{ await ghGet(shellPath); }
+      catch(e){ if (/404/.test(e.message)) exists = false; else throw e; }
+      if (!exists){
+        try{
+          var tpl = await ghGetRaw(cfg.year + '/1.html');
+          await ghPut(shellPath, tpl, null, 'add shell for n=' + newN + ' (' + cfg.year + ')');
+        }catch(e2){
+          mods = newArr;
+          renderModList();
+          setStatus('status', 'تم حفظ JSON، لكن فشل إنشاء shell: ' + e2.message, 'err');
+          $('saveBtn').disabled = false;
+          return;
+        }
+      }
+    }
+
+    mods = newArr;
+    renderModList();
+    var wasEdit = editingN != null;
+    if (pendingFile || p !== selectedPath){ /* noop */ }
+    var savedN = wasEdit ? editingN : newN;
+    cancelEdit();
+    await loadImages();
+    setStatus('status', wasEdit ? ('تم تحديث المود n=' + savedN + ' ✓') : ('تم إضافة المود n=' + savedN + ' ✓'), 'ok', true);
+  }catch(e){
+    setStatus('status', 'خطأ: ' + e.message, 'err');
+  }finally{
+    $('saveBtn').disabled = false;
+  }
+}
+
+// ===== DELETE =====
+async function deleteMod(){
+  if (editingN == null) return;
+  if (!confirm('حذف المود n=' + editingN + '؟ (لن تُحذف الصورة من المستودع)')) return;
+  clearStatus('status');
+  $('deleteBtn').disabled = true;
+  try{
+    var jsonPath = 'data/' + cfg.year + '.json';
+    var file = await ghGet(jsonPath);
+    var arr = JSON.parse(ghContentDecode(file.content));
+    var idx = -1;
+    for (var i=0;i<arr.length;i++){ if (Number(arr[i].n) === Number(editingN)){ idx = i; break; } }
+    if (idx === -1) throw new Error('غير موجود');
+    arr.splice(idx, 1);
+    await ghPut(jsonPath, JSON.stringify(arr, null, 2) + '\n', file.sha, 'delete mod n=' + editingN + ' (' + cfg.year + ')');
+    mods = arr;
+    renderModList();
+    cancelEdit();
+    setStatus('status', 'تم الحذف ✓', 'ok', true);
+  }catch(e){
+    setStatus('status', 'خطأ: ' + e.message, 'err');
+  }finally{
+    $('deleteBtn').disabled = false;
+  }
+}
+
+// ===== INIT =====
+$('fTitle').addEventListener('input', updatePreview);
+$('fDesc').addEventListener('input', updatePreview);
+$('fLink').addEventListener('input', updatePreview);
+$('saveBtn').addEventListener('click', saveMod);
+$('cancelEditBtn').addEventListener('click', cancelEdit);
+$('deleteBtn').addEventListener('click', deleteMod);
+$('reloadBtn').addEventListener('click', loadYear);
+
+fillCfgInputs();
+updatePreview();
+loadYear();
+
+})();
+</script>
+</body>
+</html>

@@ -59,7 +59,7 @@
     var img=el('img',{alt:mod.t||'',width:533,height:300});
     img.onerror=function(){img.onerror=null;img.src='/image/0.png'};
     img.src=mod.p||'/image/0.png';
-    var nodes=[img,el('h1',{textContent:mod.t||'بدون عنوان'})];
+    var nodes=[img,el('div',{className:'ad-banner320'}),el('h1',{textContent:mod.t||'بدون عنوان'})];
     if(mod.d)nodes.push(el('p',{textContent:mod.d}));
     nodes.push(el('a',{
       className:'btn primary download',

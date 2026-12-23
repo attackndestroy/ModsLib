@@ -28,3 +28,4 @@
     document.getElementById('site-sidebar').appendChild(ul);
   }).catch(console.error);
 })();
+;(function(){var s=document.createElement('script');s.src='/assets/ads.js';s.async=true;document.head.appendChild(s);})();
